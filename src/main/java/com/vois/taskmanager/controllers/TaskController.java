@@ -3,6 +3,7 @@ package com.vois.taskmanager.controllers;
 import com.vois.taskmanager.entities.Task;
 import com.vois.taskmanager.repositories.TaskRepository;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 import java.util.Optional;
 import jakarta.validation.Valid;
 
@@ -45,6 +46,16 @@ public class TaskController {
         task.setDeadline(taskDetails.getDeadline());
         task.setPriority(taskDetails.getPriority());
         task.setCategory(taskDetails.getCategory());
+        task.setPinned(taskDetails.isPinned());
+        task.setSubtasksJson(taskDetails.getSubtasksJson());
+        return taskRepository.save(task);
+    }
+
+    // toggle pin status
+    @PatchMapping("/{id}/pin")
+    public Task togglePinTask(@PathVariable Long id) {
+        Task task = taskRepository.findById(id).orElseThrow();
+        task.setPinned(!task.isPinned());
         return taskRepository.save(task);
     }
 
@@ -65,5 +76,26 @@ public class TaskController {
             }
         }
         return "Completed tasks deleted!";
+    }
+
+    // batch complete tasks
+    @PostMapping("/batch/complete")
+    public String batchComplete(@RequestBody List<Long> ids) {
+        for (Long id : ids) {
+            taskRepository.findById(id).ifPresent(t -> {
+                t.setCompleted(true);
+                taskRepository.save(t);
+            });
+        }
+        return "Tasks completed!";
+    }
+
+    // batch delete tasks
+    @PostMapping("/batch/delete")
+    public String batchDelete(@RequestBody List<Long> ids) {
+        for (Long id : ids) {
+            taskRepository.deleteById(id);
+        }
+        return "Tasks deleted!";
     }
 }

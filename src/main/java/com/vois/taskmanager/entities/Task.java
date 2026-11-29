@@ -1,5 +1,6 @@
 package com.vois.taskmanager.entities;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,28 +15,39 @@ public class Task {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     @NotBlank(message = "Title cannot be empty")
     private String title;
+
     private String description;
     private boolean completed;
     private LocalDate deadline;
     private String priority; // HIGH, MEDIUM, LOW
     private String category; // e.g. "Work", "Personal", "Shopping"
+    private boolean pinned; // Pin to top
+
+    @Column(length = 2000)
+    private String subtasksJson; // JSON array of subtasks [{id, title, completed}]
+
     private LocalDateTime createdAt;
 
     public Task() {
         this.createdAt = LocalDateTime.now();
         this.priority = "MEDIUM";
+        this.pinned = false;
+        this.subtasksJson = "[]";
     }
 
     public Task(String title, String description, boolean completed, LocalDate deadline, String priority,
-            String category) {
+            String category, boolean pinned, String subtasksJson) {
         this.title = title;
         this.description = description;
         this.completed = completed;
         this.deadline = deadline;
         this.priority = priority != null ? priority : "MEDIUM";
         this.category = category;
+        this.pinned = pinned;
+        this.subtasksJson = subtasksJson != null ? subtasksJson : "[]";
         this.createdAt = LocalDateTime.now();
     }
 
@@ -93,6 +105,22 @@ public class Task {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public boolean isPinned() {
+        return pinned;
+    }
+
+    public void setPinned(boolean pinned) {
+        this.pinned = pinned;
+    }
+
+    public String getSubtasksJson() {
+        return subtasksJson;
+    }
+
+    public void setSubtasksJson(String subtasksJson) {
+        this.subtasksJson = subtasksJson;
     }
 
     public LocalDateTime getCreatedAt() {
